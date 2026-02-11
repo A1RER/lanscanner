@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "master", "claude/**"]
+  pull_request:
+    branches: ["main", "master"]
+
+jobs:
+  lint:
+    name: Lint & Syntax Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install linting tools
+        run: pip install flake8
+
+      - name: Check syntax (py_compile)
+        run: python -m py_compile lanscanner.py && echo "Syntax OK"
+
+      - name: Run flake8
+        run: |
+          flake8 lanscanner.py \
+            --max-line-length=100 \
+            --ignore=E501,W503
